@@ -1,0 +1,111 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/pink_pastel_light"
+    android:fitsSystemWindows="true">
+
+    <!-- Header -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:background="@color/pink_primary"
+        android:padding="20dp">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_circle_white"
+            android:elevation="4dp"
+            android:padding="8dp"
+            android:src="@drawable/outline_back"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <ImageView
+                android:id="@+id/imgAvatar"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:src="@drawable/baseline_attach_money_24"
+                app:tint="@color/white"
+                android:padding="5dp" />
+
+            <TextView
+                android:id="@+id/tvProfileName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+        </LinearLayout>
+
+    </RelativeLayout>
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_margin="15dp"
+        android:background="@color/category_bg"
+        android:padding="10dp">
+
+        <TextView
+            android:id="@+id/txtEditProfile"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="Chỉnh sửa thông tin"
+            android:gravity="center_vertical"
+            android:paddingStart="10dp"
+            android:textColor="@color/pink_dark"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/pink_pastel"/>
+
+        <TextView
+            android:id="@+id/txtChangePass"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="Đổi mật khẩu"
+            android:gravity="center_vertical"
+            android:paddingStart="10dp"
+            android:textColor="@color/pink_dark"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/pink_pastel"/>
+
+        <TextView
+            android:id="@+id/txtDeleteAccount"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="Xóa tài khoản"
+            android:gravity="center_vertical"
+            android:paddingStart="10dp"
+            android:textColor="@color/pink_dark"/>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnLogout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="Đăng xuất"
+        android:backgroundTint="@color/pink_button"
+        android:textColor="@color/white"/>
+
+</LinearLayout>
