@@ -21,6 +21,12 @@
             android:name=".AddExpenseActivity"
             android:exported="false" />
         <activity
+            android:name=".SpendingLimitActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EditProfileActivity"
+            android:exported="false" />
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
         <activity
