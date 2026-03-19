@@ -30,6 +30,8 @@ private const val ARG_PARAM2 = "param2"
  */
 class ExpenseFragment : Fragment() {
     // TODO: Rename and change types of parameters
+    private lateinit var db: DatabaseHelper
+    private var selectedCategory: Category? = null // Danh mục đang được chọn
     private var param1: String? = null
     private var param2: String? = null
 
@@ -52,13 +54,21 @@ class ExpenseFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //phần ở trên chọn ngày
+        db = DatabaseHelper(requireContext()) // Khởi tạo DB
+
+
         val tvDate = view.findViewById<TextView>(R.id.tvDate)
         val btnSelectDate = view.findViewById<ImageView>(R.id.btnSelectDate)
         val tvSelected = view.findViewById<TextView>(R.id.tvSelectedCategory)
+        val recyclerView = view.findViewById<RecyclerView>(R.id.rvCategory)
+        val btnSave = view.findViewById<Button>(R.id.btnSave)
+        val etAmount = view.findViewById<EditText>(R.id.etAmount)
+        setupMoneyInput(etAmount)
+        val etNote = view.findViewById<EditText>(R.id.etNote)
 
+
+        //Xử lý chọn ngày
         val calendar = Calendar.getInstance()
-
         val datePickerListener =
             DatePickerDialog.OnDateSetListener { _, year, month, day ->
                 calendar.set(year, month, day)
@@ -66,7 +76,6 @@ class ExpenseFragment : Fragment() {
                 val format = SimpleDateFormat("dd/MM/yyyy (EEE)", Locale("vi", "VN"))
                 tvDate.text = format.format(calendar.time)
             }
-
         val openPicker = {
             DatePickerDialog(
                 requireContext(),
@@ -81,45 +90,38 @@ class ExpenseFragment : Fragment() {
         btnSelectDate.setOnClickListener { openPicker() }
 
 
-        val recyclerView = view.findViewById<RecyclerView>(R.id.rvCategory)
+
         recyclerView.layoutManager = GridLayoutManager(requireContext(), 3)
 
-        val fakeData = listOf(
-            ExpenseCategory("Ăn uống", android.R.drawable.ic_menu_compass, Color.parseColor("#FF9800")),
-            ExpenseCategory("Chi tiêu", android.R.drawable.ic_menu_manage, Color.parseColor("#4CAF50")),
-            ExpenseCategory("Quần áo", android.R.drawable.ic_menu_crop, Color.parseColor("#2196F3")),
-            ExpenseCategory("Mỹ phẩm", android.R.drawable.ic_menu_camera, Color.parseColor("#E91E63")),
-            ExpenseCategory("Giáo dục", android.R.drawable.ic_menu_info_details, Color.parseColor("#F44336")),
-            ExpenseCategory("Đi lại", android.R.drawable.ic_menu_directions, Color.parseColor("#795548")),
-            ExpenseCategory("Tiền nhà", android.R.drawable.ic_menu_myplaces, Color.parseColor("#FF5722"))
-        )
-
-        recyclerView.adapter = ExpenseCategoryAdapter(fakeData) { category ->
-            tvSelected.text = category.name
+        val categories = db.getCategories(0) // type = 0 là chi
+        recyclerView.adapter = CategoryAdapter(categories) { category ->
+            selectedCategory = category
+            tvSelected.text = category.catName // Hiển thị tên danh mục đã chọn
         }
 
-        val btnSave = view.findViewById<Button>(R.id.btnSave)
-        val etAmount = view.findViewById<EditText>(R.id.etAmount)
 
         btnSave.setOnClickListener {
 
             val amountText = etAmount.text.toString()
-            val category = tvSelected.text.toString()
+            val note       = etNote.text.toString()
 
-            if (amountText.isEmpty() || category == "Chưa chọn danh mục") {
+            if (amountText.isEmpty() || selectedCategory == null) {
                 Toast.makeText(requireContext(), "Nhập thiếu thông tin", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val amount = amountText.toDouble()
+            // Format ngày thành "yyyy-MM-dd" để lưu vào DB
+            val dbDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val dateStr = dbDateFormat.format(calendar.time)
 
-
-            DataManager.addTransaction(DataManager.Transaction(
-                amount = amount,
-                category = category,
-                type = "expense",
-                date = calendar.timeInMillis
-            ))
+            db.addTransaction(
+                userId  = SessionManager.currentUserId,
+                catId   = selectedCategory!!.catId,
+                amount = amountText.replace(".", "").toDouble(),
+                type    = 0,
+                note    = note,
+                date    = dateStr
+            )
 
             Toast.makeText(requireContext(), "Đã lưu!", Toast.LENGTH_SHORT).show()
             requireActivity().finish()

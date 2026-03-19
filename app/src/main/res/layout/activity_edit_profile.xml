@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8BBD0"
+    android:background="@color/pink_primary"
     android:fitsSystemWindows="true">
 
     <RelativeLayout
@@ -81,7 +81,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="Mật khẩu mới"
-            android:textColor="#AD1457"
+            android:textColor="@color/pink_primary"
             android:textStyle="bold" />
 
         <EditText

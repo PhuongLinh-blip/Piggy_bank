@@ -111,16 +111,17 @@
             android:textColor="@color/text_dark"
             android:textSize="15sp"
             android:textStyle="bold" />
+
         <TextView
             android:id="@+id/tvSelectedIncome"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="31dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_edittext"
+            android:elevation="4dp"
             android:text="Chưa chọn nguồn thu"
             android:textColor="@color/income_green"
-            android:background="@drawable/bg_edittext"
-            android:textSize="14sp"
-            android:layout_marginBottom="8dp"
-            android:elevation="4dp"/>
+            android:textSize="14sp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerIncomeCategory"

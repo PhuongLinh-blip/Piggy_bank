@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/pink_pastel"
+    android:background="@color/pink_primary"
     android:orientation="vertical"
     tools:context=".RegisterActivity">
 
@@ -73,6 +73,31 @@
             android:drawablePadding="15dp"
             android:paddingLeft="15dp"
             android:inputType="textPassword" />
+
+        <!-- Thêm tên tài khoản cha nếu là tài khoản trẻ em -->
+        <EditText
+            android:id="@+id/edtParentName"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="10dp"
+            android:hint="Nhập tên tài khoản bố/mẹ"
+            android:background="@drawable/bg_edittext"
+            android:drawableStart="@drawable/outline_account_circle_24"
+            android:drawablePadding="12dp"
+            android:padding="15dp"
+            android:inputType="text"
+            android:visibility="gone" />
+
+        <!-- Checkbox tài khoản trẻ em -->
+        <CheckBox
+            android:id="@+id/cbIsChild"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:text="Đây là tài khoản trẻ em"
+            android:textColor="@color/pink_dark"
+            android:textSize="14sp"
+            android:buttonTint="@color/pink_primary" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnRegister"

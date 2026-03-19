@@ -3,13 +3,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8BBD0"
+    android:background="@color/pink_primary"
     android:fitsSystemWindows="true">
 
+    <!-- Header -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:paddingHorizontal="20dp">
+
         <ImageView
             android:id="@+id/btnBackSub"
             android:layout_width="35dp"
@@ -18,6 +20,7 @@
             android:background="@drawable/bg_circle_white"
             android:padding="8dp"
             android:src="@drawable/outline_back" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -28,76 +31,214 @@
             android:textStyle="bold" />
     </RelativeLayout>
 
-    <LinearLayout
+    <!-- Body -->
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_tab_container"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:fillViewport="true">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Thông tin tài khoản"
-            android:textColor="#AD1457"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp"/>
+            android:background="@drawable/bg_tab_container"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-        <EditText
-            android:id="@+id/edtSubName"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:background="@drawable/bg_edittext"
-            android:hint="Tên tài khoản con..."
-            android:paddingHorizontal="15dp"
-            android:inputType="textPersonName"
-            android:textSize="14sp"/>
+            <!-- Nhập thông tin -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thông tin tài khoản"
+                android:textColor="@color/pink_primary"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp"/>
 
-        <EditText
-            android:id="@+id/edtSubPass"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_edittext"
-            android:hint="Mật khẩu bảo vệ..."
-            android:paddingHorizontal="15dp"
-            android:inputType="textPassword"
-            android:textSize="14sp"/>
+            <EditText
+                android:id="@+id/edtSubName"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_edittext"
+                android:hint="Tên tài khoản con..."
+                android:paddingHorizontal="15dp"
+                android:inputType="textPersonName"
+                android:textSize="14sp"/>
 
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tabSubLayout"
-            android:layout_width="match_parent"
-            android:layout_height="45dp"
-            android:layout_marginTop="20dp"
-            app:tabIndicatorColor="#AD1457"
-            app:tabSelectedTextColor="#AD1457"
-            app:tabTextColor="#888888"
-            android:background="@android:color/transparent"
-            app:tabTextAppearance="@style/TextAppearance.AppCompat.Small"/>
+            <EditText
+                android:id="@+id/edtSubPass"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_edittext"
+                android:hint="Mật khẩu bảo vệ..."
+                android:paddingHorizontal="15dp"
+                android:inputType="textPassword"
+                android:textSize="14sp"/>
 
-        <FrameLayout
-            android:id="@+id/subFragmentContainer"
-            android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:layout_marginTop="10dp"
-            android:padding="15dp" />
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnConfirmSub"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/bg_pink_card"
+                android:text="Xác nhận"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textStyle="bold"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Lịch sử giao dịch"
-            android:textStyle="bold"
-            android:textColor="#AD1457"
-            android:layout_marginTop="20dp"/>
+            <!-- Card tổng tiền - ẩn ban đầu -->
+            <LinearLayout
+                android:id="@+id/layoutSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical"
+                android:visibility="gone">
 
-        <ListView
-            android:id="@+id/lvSubTransactions"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="10dp"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="8dp"
-            android:scrollbars="none"/>
+                <!-- Chọn tháng -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="10dp">
 
-    </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/btnPrevMonthSub"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circle_white"
+                        android:src="@drawable/outline_back"
+                        android:padding="8dp"/>
+
+                    <TextView
+                        android:id="@+id/tvMonthSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tháng 3/2026"
+                        android:textStyle="bold"
+                        android:textColor="@color/pink_primary"
+                        android:textSize="15sp"
+                        android:layout_marginHorizontal="16dp"/>
+
+                    <ImageButton
+                        android:id="@+id/btnNextMonthSub"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circle_white"
+                        android:src="@drawable/outline_back"
+                        android:padding="8dp"
+                        android:rotation="180"/>
+                </LinearLayout>
+
+                <!-- Card tổng thu/chi/còn lại -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="15dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Tổng thu:"
+                                android:textColor="@color/pink_primary"
+                                android:textStyle="bold"/>
+                            <TextView
+                                android:id="@+id/tvSubIncome"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0đ"
+                                android:textColor="@color/income_green"
+                                android:textStyle="bold"/>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/white"
+                            android:layout_marginVertical="8dp"/>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Tổng chi:"
+                                android:textColor="@color/pink_primary"
+                                android:textStyle="bold"/>
+                            <TextView
+                                android:id="@+id/tvSubExpense"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0đ"
+                                android:textColor="@color/expense_red"
+                                android:textStyle="bold"/>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/white"
+                            android:layout_marginVertical="8dp"/>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Còn lại:"
+                                android:textColor="@color/pink_primary"
+                                android:textStyle="bold"/>
+                            <TextView
+                                android:id="@+id/tvSubNet"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0đ"
+                                android:textColor="@color/pink_primary"
+                                android:textStyle="bold"/>
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Lịch sử giao dịch -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Lịch sử giao dịch"
+                    android:textStyle="bold"
+                    android:textColor="@color/pink_primary"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="8dp"/>
+
+                <ListView
+                    android:id="@+id/lvSubTransactions"
+                    android:layout_width="match_parent"
+                    android:layout_height="300dp"
+                    android:divider="@android:color/transparent"
+                    android:dividerHeight="8dp"
+                    android:scrollbars="none"/>
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
 </LinearLayout>

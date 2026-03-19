@@ -38,4 +38,18 @@
     <color name="text_hint">#999999</color>
 
 
+    <!-- Màu cho biểu đồ -->
+    <color name="chart_1">#FF6B9D</color>
+    <color name="chart_2">#C44DFF</color>
+    <color name="chart_3">#00D4AA</color>
+    <color name="chart_4">#FFB347</color>
+    <color name="chart_5">#FF6B6B</color>
+    <color name="chart_6">#4ECDC4</color>
+    <color name="chart_7">#45B7D1</color>
+    <color name="chart_8">#96CEB4</color>
+    <color name="chart_9">#FFEAA7</color>
+    <color name="chart_10">#DDA0DD</color>
+    <color name="chart_11">#98D8C8</color>
+    <color name="chart_12">#F7DC6F</color>
+
 </resources>
