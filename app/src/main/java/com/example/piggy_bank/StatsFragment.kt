@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.github.mikephil.charting.charts.PieChart
 import com.github.mikephil.charting.data.PieData
@@ -16,17 +17,15 @@ import java.util.Calendar
 import java.util.Locale
 
 class StatsFragment : Fragment() {
+    private lateinit var db: DatabaseHelper
 
     private lateinit var pieChart: PieChart
     private lateinit var lnListSpending: LinearLayout
 
-
-    private var currentMode: String = "expense"
+    private var currentMode: Int = 0
     private var currentMonth: Int = Calendar.getInstance().get(Calendar.MONTH)
     private var currentYear: Int = Calendar.getInstance().get(Calendar.YEAR)
 
-
-    data class SpendingItem(val category: String, val amount: Float, val color: Int)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -37,92 +36,71 @@ class StatsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        pieChart = view.findViewById(R.id.pieChart)
+        db = DatabaseHelper(requireContext()) // Khởi tạo DB
+        pieChart       = view.findViewById(R.id.pieChart)
         lnListSpending = view.findViewById(R.id.lnListSpending)
         loadCurrentData()
     }
 
     // 2 hamf để đổi mode thu hay chi
-    fun showIncome() {
-        currentMode = "income"
-        loadCurrentData()
-    }
+    fun showIncome()  { currentMode = 1; loadCurrentData() } // Chuyển sang xem thu
+    fun showExpense() { currentMode = 0; loadCurrentData() } // Chuyển sang xem chi
 
-    fun showExpense() {
-        currentMode = "expense"
-        loadCurrentData()
-    }
 
     //Hàm để đổi tháng
     fun prevMonth() {
-        if (currentMonth == 0) {
-            currentMonth = 11
-            currentYear--
-        }
-        else {
-            currentMonth--
-        }
+        if (currentMonth == 1) { currentMonth = 12; currentYear-- }
+        else currentMonth--
         loadCurrentData()
     }
+
     fun nextMonth() {
-        if (currentMonth == 11) {
-            currentMonth = 0
-            currentYear++
-        } else {
-            currentMonth++
-        }
+        if (currentMonth == 12) { currentMonth = 1; currentYear++ }
+        else currentMonth++
         loadCurrentData()
     }
-
-    // hàm lấy dữ liệu theo tháng
-    private fun getTransactionsByMonth(month: Int, year: Int): List<DataManager.Transaction> {
-        val cal = Calendar.getInstance()
-        cal.set(year, month, 1, 0, 0, 0)
-        val start = cal.timeInMillis
-        cal.add(Calendar.MONTH, 1)
-        val end = cal.timeInMillis
-        return DataManager.transactions.filter { it.date in start until end }
-    }
-
 
     private fun loadCurrentData() {
+        val userId = SessionManager.currentUserId
 
-        val totalIncome = DataManager.totalIncomeByMonth(currentMonth, currentYear)
-        val totalExpense = DataManager.totalExpenseByMonth(currentMonth, currentYear)
-        (activity as? StatsActivity)?.updateTotals(totalIncome, totalExpense)
+        // Cập nhật tổng thu/chi lên StatsActivity
+        val totalIncome  = db.getTotalIncomeByMonth(userId, currentMonth, currentYear)
+        val totalExpense = db.getTotalExpenseByMonth(userId, currentMonth, currentYear)
+        (activity as? StatsActivity)?.updateTotals(totalIncome.toLong(), totalExpense.toLong())
+        (activity as? StatsActivity)?.updateMonthLabel("Tháng $currentMonth/$currentYear")
 
-        //Cập nhật label trên activity
-        (activity as? StatsActivity)?.updateMonthLabel("Tháng ${currentMonth + 1}/$currentYear")
-
-        // PieChart theo mode + tháng
-        val transactions = getTransactionsByMonth(currentMonth, currentYear)
-        val data = transactions
-            .filter { it.type == currentMode }
-            .groupBy { it.category }
-            .map { (cat, list) ->
-                SpendingItem(cat, list.sumOf { it.amount }.toFloat(), getColor(cat))
-            }
-
+        // Lấy dữ liệu theo danh mục để vẽ biểu đồ
+        val data = db.getTransactionsByMonth(userId, currentMode, currentMonth, currentYear)
         setupPieChart(data)
         setupList(data)
     }
 
-    private fun getColor(category: String) = when (category) {
-        "Ăn uống"   -> Color.parseColor("#F06292")
-        "Di chuyển" -> Color.parseColor("#CE93D8")
-        "Mua sắm"   -> Color.parseColor("#80CBC4")
-        "Lương"     -> Color.parseColor("#A5D6A7")
-        else        -> Color.parseColor("#EF9A9A")
+    private fun getColor(index: Int): Int {
+        val colors = listOf(
+            R.color.chart_1,
+            R.color.chart_2,
+            R.color.chart_3,
+            R.color.chart_4,
+            R.color.chart_5,
+            R.color.chart_6,
+            R.color.chart_7,
+            R.color.chart_8,
+            R.color.chart_9,
+            R.color.chart_10,
+            R.color.chart_11,
+            R.color.chart_12
+        )
+        return ContextCompat.getColor(requireContext(), colors[index % colors.size])
     }
 
 
-    private fun setupPieChart(data: List<SpendingItem>) {
-        val entries = data.map { PieEntry(it.amount, it.category) }
-        val colors = data.map { it.color }
+    private fun setupPieChart(data: List<Triple<String, Double, String>>) {
+        val entries = data.mapIndexed { _, item -> PieEntry(item.second.toFloat(), item.first) }
+        val colors  = data.mapIndexed { index, _ -> getColor(index) }
 
         val dataSet = PieDataSet(entries, "").apply {
             this.colors = colors
-            valueTextSize = 11f
+            valueTextSize  = 11f
             valueTextColor = Color.WHITE
         }
 
@@ -140,14 +118,13 @@ class StatsFragment : Fragment() {
         }
     }
 
-    private fun setupList(data: List<SpendingItem>) {
+    private fun setupList(data: List<Triple<String, Double, String>>) {
         lnListSpending.removeAllViews()
         data.forEach { item ->
             val rowView = LayoutInflater.from(context)
                 .inflate(R.layout.item_spending, lnListSpending, false)
-            rowView.findViewById<TextView>(R.id.tvItemName).text = item.category
-            rowView.findViewById<TextView>(R.id.tvItemAmount).text =
-                "%,.0fđ".format(item.amount)
+            rowView.findViewById<TextView>(R.id.tvItemName).text   = item.first
+            rowView.findViewById<TextView>(R.id.tvItemAmount).text = "%,.0fđ".format(item.second)
             lnListSpending.addView(rowView)
         }
     }

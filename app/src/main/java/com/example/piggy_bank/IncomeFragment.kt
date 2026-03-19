@@ -31,7 +31,9 @@ class IncomeFragment : Fragment() {
     // TODO: Rename and change types of parameters
     private var param1: String? = null
     private var param2: String? = null
-    private var selectedCategory: IncomeCategory? = null
+
+    private lateinit var db: DatabaseHelper
+    private var selectedCategory: Category? = null // Danh mục đang được chọn
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,84 +47,74 @@ class IncomeFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
+        
         return inflater.inflate(R.layout.fragment_income, container, false)
     }
+
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val tvDate = view.findViewById<TextView>(R.id.tvDateIncome)
+        db = DatabaseHelper(requireContext()) // Khởi tạo DB
+
+        val tvDate       = view.findViewById<TextView>(R.id.tvDateIncome)
         val btnSelectDate = view.findViewById<ImageView>(R.id.btnSelectDateIncome)
-        val tvSelected = view.findViewById<TextView>(R.id.tvSelectedIncome)
+        val tvSelected   = view.findViewById<TextView>(R.id.tvSelectedIncome)
+        val recyclerView  = view.findViewById<RecyclerView>(R.id.recyclerIncomeCategory)
+        val btnSave      = view.findViewById<Button>(R.id.btnSaveIncome)
+        val etAmount     = view.findViewById<EditText>(R.id.etAmountIncome)
+        setupMoneyInput(etAmount)
 
-        val calendar = java.util.Calendar.getInstance()
+        val etNote       = view.findViewById<EditText>(R.id.etNoteIncome)
 
-        val datePickerListener =
-            DatePickerDialog.OnDateSetListener { _, year, month, day ->
-                calendar.set(year, month, day)
-
-                val format = SimpleDateFormat("dd/MM/yyyy (EEE)", Locale("vi", "VN"))
-                tvDate.text = format.format(calendar.time)
-            }
-
+        val calendar = Calendar.getInstance()
+        val dateFormat = SimpleDateFormat("dd/MM/yyyy (EEE)", Locale("vi", "VN"))
+        tvDate.text = dateFormat.format(calendar.time) // Hiển thị ngày hiện tại mặc định
         val openPicker = {
             DatePickerDialog(
                 requireContext(),
-                datePickerListener,
-                calendar.get(java.util.Calendar.YEAR),
-                calendar.get(java.util.Calendar.MONTH),
-                calendar.get(java.util.Calendar.DAY_OF_MONTH)
+                { _, year, month, day ->
+                    calendar.set(year, month, day)
+                    tvDate.text = dateFormat.format(calendar.time)
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
             ).show()
         }
-
         tvDate.setOnClickListener { openPicker() }
         btnSelectDate.setOnClickListener { openPicker() }
 
-        val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerIncomeCategory)
 
         recyclerView.layoutManager = GridLayoutManager(requireContext(), 3)
-
-        val fakeData = listOf(
-            IncomeCategory("Lương", android.R.drawable.ic_menu_myplaces),
-            IncomeCategory("Thưởng", android.R.drawable.ic_menu_agenda),
-            IncomeCategory("Freelance", android.R.drawable.ic_menu_edit),
-            IncomeCategory("Bán hàng", android.R.drawable.ic_menu_share),
-            IncomeCategory("Đầu tư", android.R.drawable.ic_menu_compass),
-            IncomeCategory("Lì xì", android.R.drawable.ic_menu_camera),
-            IncomeCategory("Trợ cấp", android.R.drawable.ic_menu_call),
-            IncomeCategory("Hoàn tiền", android.R.drawable.ic_menu_revert),
-            IncomeCategory("Khác", android.R.drawable.ic_menu_help)
-        )
-
-        recyclerView.adapter = IncomeCategoryAdapter(fakeData) { category ->
-
-
+        val categories = db.getCategories(1) // type = 1 → thu
+        recyclerView.adapter = CategoryAdapter(categories) { category ->
             selectedCategory = category
-
-            tvSelected.text = "Đã chọn: ${category.Name}"
+            tvSelected.text = category.catName
         }
 
-        val btnSave = view.findViewById<Button>(R.id.btnSaveIncome)
-        val etAmount = view.findViewById<EditText>(R.id.etAmountIncome)
 
         btnSave.setOnClickListener {
 
             val amountText = etAmount.text.toString()
+            val note       = etNote.text.toString()
 
             if (amountText.isEmpty() || selectedCategory == null) {
                 Toast.makeText(requireContext(), "Nhập thiếu thông tin", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val amount = amountText.toDouble()
 
-            DataManager.addTransaction(
-                DataManager.Transaction(
-                    amount = amount,
-                    type = "income",
-                    category = selectedCategory!!.Name,
-                    date = calendar.timeInMillis
-                )
+            val dbDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val dateStr = dbDateFormat.format(calendar.time)
+
+            db.addTransaction(
+                userId  = SessionManager.currentUserId,
+                catId   = selectedCategory!!.catId,
+                amount = amountText.replace(".", "").toDouble(),
+                type    = 1,
+                note    = note,
+                date    = dateStr
             )
 
             Toast.makeText(requireContext(), "Đã lưu!", Toast.LENGTH_SHORT).show()

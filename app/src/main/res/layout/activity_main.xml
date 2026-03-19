@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context=".MainActivity"
-    android:background="@color/pink_pastel">
+    android:background="@color/pink_primary">
 
     <TextView
         android:id="@+id/textView2"
@@ -40,51 +40,64 @@
             android:layout_marginTop="5dp"
             android:layout_marginEnd="5dp"
             android:textColor="@color/pink_pastel_dark"
-            android:text="CHÀO MỪNG ĐẾN VỚI PIGGY_bANK" />
+            android:text="CHÀO MỪNG ĐẾN VỚI PIGGY_BANK" />
 
+        <!-- Ô nhập tên có icon -->
         <EditText
             android:id="@+id/edtName"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:ems="10"
+            android:layout_height="55dp"
+            android:layout_marginTop="30dp"
             android:hint="Nhập tên"
-            android:inputType="text"
-            android:minHeight="48dp" />
+            android:background="@drawable/bg_edittext"
+            android:drawableStart="@drawable/outline_account_circle_24"
+            android:drawablePadding="12dp"
+            android:padding="15dp"
+            android:inputType="text" />
 
+        <!-- Ô nhập mật khẩu có icon -->
         <EditText
             android:id="@+id/edtMk"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:ems="10"
+            android:layout_height="55dp"
+            android:layout_marginTop="10dp"
             android:hint="Nhập mật khẩu"
-            android:inputType="textPassword"
-            android:minHeight="48dp" />
+            android:background="@drawable/bg_edittext"
+            android:drawableStart="@drawable/outline_key_24"
+            android:drawablePadding="15dp"
+            android:paddingLeft="15dp"
+            android:inputType="textPassword" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:orientation="horizontal">
+        <CheckBox
+            android:id="@+id/cbRemember"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginStart="15dp"
+            android:text="Ghi nhớ đăng nhập"
+            android:textColor="@color/pink_dark"
+            android:textSize="13sp"
+            android:buttonTint="@color/pink_primary" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnLogin"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="50dp"
-                android:layout_marginTop="50dp"
-                android:layout_marginRight="50dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_pink_card"
-                android:text="Đăng nhập" />
-        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnLogin"
+            android:layout_width="240dp"
+            android:layout_height="55dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="25dp"
+            android:background="@drawable/bg_pink_card"
+            android:text="Đăng nhập"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:elevation="6dp"
+            android:textAllCaps="false" />
 
         <TextView
             android:id="@+id/textView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textStyle="italic"
-            android:layout_marginTop="190dp"
+            android:layout_marginTop="160dp"
             android:gravity="center"
             android:text="Nếu chưa có tài khoản vui lòng nhấn đăng ký" />
 
@@ -100,6 +113,5 @@
             android:text="Đăng ký" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
-
 
 </LinearLayout>
