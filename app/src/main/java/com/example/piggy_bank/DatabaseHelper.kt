@@ -117,14 +117,14 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "PiggyBank.db
     // hàm đăng ký
     fun register(username: String, password: String): Boolean {
 
-        val db = readableDatabase
+        val db = writableDatabase
 
         // check xem thử có bị trùng không
         val cursor = db.rawQuery(
             "SELECT user_id FROM Users WHERE username = ?",
             arrayOf(username)
         )
-        val exists = cursor.moveToFirst()
+        val exists = cursor.moveToFirst()   
         cursor.close()
         if (exists) return false
 
